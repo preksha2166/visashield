@@ -1,5 +1,7 @@
 # VisaShield 🛡️
 
+[![CI](https://github.com/preksha2166/visashield/actions/workflows/ci.yml/badge.svg)](https://github.com/preksha2166/visashield/actions/workflows/ci.yml)
+
 **Check a suspicious call, text, or job offer before you respond.**
 VisaShield helps international students in the US **recognize, verify, and respond to** the scams that target them: fake ICE/USCIS/SEVIS calls and fake OPT employers.
 
