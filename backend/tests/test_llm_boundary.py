@@ -49,3 +49,32 @@ def test_verdict_is_passed_to_llm_as_a_fixed_fact(monkeypatch):
     out = pipeline.analyze(SCAM, use_llm=True)
     assert seen["verdict"] == base.verdict and round(seen["risk"], 4) == base.risk_score
     assert not out.llm_used and out.summary == base.summary
+
+
+# ------------------------------------------------------------ explain() safety floor
+
+from app.llm import explainer
+
+STEPS = ["Don't pay anything.", "Don't call numbers in the message.", "Contact your DSO.", "Report it to the FTC."]
+
+
+def _explain_with(monkeypatch, reply):
+    monkeypatch.setattr(explainer, "chat_json", lambda *a, **k: reply)
+    return explainer.explain(SCAM, "likely_scam", 0.99, "Government impersonation", ["Gift cards"], [], STEPS,
+                             "not_responded", "en")
+
+
+def test_dropped_steps_fall_back_to_deterministic_plan(monkeypatch):
+    out = _explain_with(monkeypatch, {"summary": "Scam.", "actions": ["Pay the fee"]})
+    assert out["actions"] == STEPS
+
+
+def test_extra_red_flags_are_capped_at_three(monkeypatch):
+    out = _explain_with(monkeypatch, {"summary": "Scam.", "actions": STEPS, "extra_red_flags": list("abcdef")})
+    assert len(out["extra_red_flags"]) == 3
+
+
+def test_malformed_model_reply_is_ignored(monkeypatch):
+    assert _explain_with(monkeypatch, None) is None
+    assert _explain_with(monkeypatch, {"summary": 42, "actions": STEPS}) is None
+    assert _explain_with(monkeypatch, {"summary": "Scam.", "actions": "pay"}) is None
