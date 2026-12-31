@@ -205,3 +205,7 @@ Everything in this repository was built during the hackathon (Oct 3–10, 2026):
 ## Disclaimer
 
 VisaShield is a student hackathon prototype, not legal advice. When in doubt, contact your school's international student office (DSO) using the phone number or email on your school's official website.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
